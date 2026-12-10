@@ -37,7 +37,6 @@ def main():
         df_raw = pd.read_csv(
             input_file, 
             sep=';', 
-            parse_dates=['DATEPRD'], 
             dtype=dtypes, 
             encoding='ISO-8859-1',
             decimal=',',

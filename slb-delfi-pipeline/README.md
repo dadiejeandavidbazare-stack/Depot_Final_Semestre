@@ -1,11 +1,11 @@
-## 🖥️ Application Interface Overview (Mission Control Room)
+## 🖥️ Application Interface Overview (Well Telemetry Dashboard)
 
 ![alt text](image.png)
 ![alt text](image-1.png)
 ![alt text](image-2.png)
 ![alt text](image-3.png)
 
-The **SLB DELFI Mission Control Room** is a production-grade monitoring console designed for real-time subsurface exploration and production tracking. It implements a secure hybrid data architecture compliant with industry metadata standards.
+The **Well Telemetry Dashboard** is a production-grade monitoring console designed for subsurface data exploration and production tracking. It implements a secure hybrid data architecture compliant with industry metadata standards.
 
 ### 🌐 Key Features & Architecture Demonstrated:
 
@@ -22,15 +22,15 @@ The **SLB DELFI Mission Control Room** is a production-grade monitoring console 
   * **Export Aggregation Output:** Aggregated net hydrocarbon volume metrics formatted in barrels (`bbl`).
 * **Analytical Workspace Layout:** Built with a tabbed viewport architecture supporting rich data analysis layers:
   * **Advanced Cross-Graphics:** Interactive dual-axis Plotly charts tracking hydrocarbon discharge rates against water breakthrough curves.
-  * **Real-Time Advanced Gauges:** Visual sensor integrity indicators.
+  * **Advanced Gauges:** Visual sensor integrity indicators.
   * **OSDU Metadata Record Layer:** Raw structured storage log lookups.
 
 
 
-# SLB DELFI-Ready IoT Telemetry Pipeline & Mission Control
+# SLB DELFI-Ready IoT Telemetry Pipeline & Well Telemetry Dashboard
 
 ## 🎯 Project Objective
-This project implements an automated, production-ready ETL pipeline designed to ingest, clean, and optimize real-time sensor telemetry from oil wells (Pressures, Temperatures, Volumetric flows). 
+This project implements an automated, production-ready ETL pipeline designed to ingest, clean, and optimize historical sensor telemetry from oil wells (Pressures, Temperatures, Volumetric flows). 
 It replicates the data ingestion patterns used in modern cloud architectures like SLB's DELFI platform, enforcing OSDU (Open Subsurface Data Universe) data standards.
 
 ---
@@ -46,8 +46,8 @@ It replicates the data ingestion patterns used in modern cloud architectures lik
 
 ## 📉 Core Features & Industrial Value
 1. **Sensor Noise Filtering:** Automated removal of transient negative pressures and abnormal sensor calibrations.
-2. **Oilfield KPIs Computation:** Real-time calculation of the **Water Cut (%)** metric to monitor reservoir depletion.
-3. **Storage Optimization:** Converting raw CSV ingestion into compressed columnar Parquet files, **reducing Cloud storage costs by ~74.1%** and boosting query speed for downstream AI/BI analytical tools (PowerBI, Spotfire, or DELFI orchestration engines).
+2. **Oilfield KPIs Computation:** Calculation of the **Water Cut (%)** metric to monitor reservoir depletion.
+3. **Storage Optimization:** Converting raw CSV ingestion into compressed columnar Parquet files, **reducing storage size** (the dashboard computes the exact gain from the loaded data) and boosting query speed for downstream AI/BI analytical tools (PowerBI, Spotfire, or DELFI orchestration engines).
 
 ---
 
@@ -89,7 +89,7 @@ Now that the S3 Data Lake node gateway is active and listening for telemetry dat
 
 
 
-### Phase 3: Launch the NextGen Mission Control Room (app.py)
+### Phase 3: Launch the Well Telemetry Dashboard (app.py)
 With the processed asset data safely stored inside the MinIO S3 cluster, fire up the interactive decision-making console.
 
 1. Execute the dedicated Streamlit dashboard deployment command in your terminal:
@@ -99,7 +99,7 @@ With the processed asset data safely stored inside the MinIO S3 cluster, fire up
 
 2. Accessing the Hub: The terminal will generate a local network address link (typically http://localhost:8501). Copy and paste this URL into your Google Chrome browser.
 
-Operational HUD Features: You can now interactively swap between real-time wellbore drop-downs, read responsive pressure/temperature gauges, inspect OSDU structural logs, and analyze the live high-density production cross-charts.
+Operational HUD Features: You can now interactively swap between wellbore drop-downs, read responsive pressure/temperature gauges, inspect OSDU structural logs, and analyze the high-density production cross-charts.
 
 ⚠️ Chrome Optimization Notice: If Google Chrome's automatic translation system changes the dashboard text to French, click the translation icon in the top right of your browser's address bar and select "Never translate this site" to maintain the official SLB business English standard.
 

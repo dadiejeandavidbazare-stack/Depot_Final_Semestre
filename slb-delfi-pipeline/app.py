@@ -7,6 +7,7 @@ import time
 
 # Importation de tes configurations et de ton moteur de traitement
 from config.settings import S3_ENDPOINT, AWS_ACCESS_KEY, AWS_SECRET_KEY, BUCKET_NAME
+from src.transformer import to_dates
 try:
     from src.transformer import DataTransformer
 except ImportError:
@@ -14,7 +15,7 @@ except ImportError:
 
 # 1. Production-Grade Telemetry Cyber-Console Configuration
 st.set_page_config(
-    page_title="SLB DELFI | NextGen Subsurface Mission Control",
+    page_title="Well Telemetry Dashboard",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -144,7 +145,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- EN-TÊTE FIXE DE L'APPLICATION ---
-st.markdown('<h1 style="color:#FFFFFF; font-size:36px; font-weight:800; margin-bottom:5px;">⚡ DELFI MISSION CONTROL ROOM</h1>', unsafe_allow_html=True)
+st.markdown('<h1 style="color:#FFFFFF; font-size:36px; font-weight:800; margin-bottom:5px;">⚡ Well Telemetry Dashboard</h1>', unsafe_allow_html=True)
 
 # Protocole de chargement des données (S3 avec Fallback Automatique)
 df = None
@@ -208,9 +209,9 @@ if df is None:
 # --- TABLEAU DE BORD PRINCIPAL (UNE FOIS LE DF CHARGÉ) ---
 if df is not None:
     # Navigation latérale
-    st.sidebar.image("https://upload.wikimedia.org/wikipedia/commons/e/e9/Schlumberger_logo.svg", use_container_width=True)
+    st.sidebar.markdown('<p style="color:#FFFFFF; font-size:20px; font-weight:800; line-height:1.3; margin:0;">Well Telemetry Dashboard — données Volve</p>', unsafe_allow_html=True)
     st.sidebar.markdown("<br>", unsafe_allow_html=True)
-    
+
     st.sidebar.markdown('<p class="sidebar-section-title">🖥️ CORE COGNITIVE NODE</p>', unsafe_allow_html=True)
     
     well_col = 'WELL_BORE_CODE' if 'WELL_BORE_CODE' in df.columns else df.select_dtypes(include=['object', 'category']).columns[0]
@@ -228,6 +229,8 @@ if df is not None:
     </div>
     """, unsafe_allow_html=True)
     
+    if 'DATEPRD' in df.columns:
+        df['DATEPRD'] = to_dates(df['DATEPRD'])
     df_filtered = df[df[well_col] == selected_well]
     if 'DATEPRD' in df_filtered.columns:
         df_filtered = df_filtered.sort_values('DATEPRD')
@@ -285,7 +288,7 @@ if df is not None:
     # Onglets d'analyse
     tab_analytics, tab_gauges, tab_data_lake = st.tabs([
         "📊 ADVANCED CROSS-GRAPHICS", 
-        "⭕ REAL-TIME ADVANCED GAUGES", 
+        "⭕ ADVANCED GAUGES", 
         "💾 OSDU METADATA RECORD LAYER"
     ])
 
@@ -362,12 +365,17 @@ if df is not None:
         col_dl_left, col_dl_right = st.columns([1, 1])
         with col_dl_left:
             st.markdown('<h3 class="section-header">💾 STORAGE INFRASTRUCTURE MATRIX</h3>', unsafe_allow_html=True)
-            st.markdown("""
+            # gain mesuré sur les données chargées : mêmes lignes en CSV puis en Parquet (Snappy)
+            taille_csv = len(df.to_csv(index=False, sep=';').encode('utf-8'))
+            tampon = BytesIO()
+            df.to_parquet(tampon, index=False, compression='snappy')
+            gain = 100 * (1 - len(tampon.getvalue()) / taille_csv)
+            st.markdown(f"""
             <div class="storage-box">
                 <div class="storage-item"><span class="storage-bullet">▪</span> <b>OSDU R3 Data Standardization:</b> Fully Validated Map Entities.</div>
                 <div class="storage-item"><span class="storage-bullet">▪</span> <b>Data Architecture Paradigm:</b> Time-series partitioned structural lake layer.</div>
                 <div class="storage-item"><span class="storage-bullet">▪</span> <b>Downstream Analytical Readiness:</b> High-throughput pipeline optimized for DELFI AI, Petrel, and Spotfire Ingestion.</div>
-                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Cloud Footprint Optimization:</b> <span style="color:#10B981; font-weight:700;">~74.1% Storage Space Preserved</span> via binary compression.</div>
+                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Cloud Footprint Optimization:</b> <span style="color:#10B981; font-weight:700;">{gain:.1f}% Storage Space Preserved</span> vs CSV, same data (Parquet).</div>
             </div>
             """, unsafe_allow_html=True)
         with col_dl_right:

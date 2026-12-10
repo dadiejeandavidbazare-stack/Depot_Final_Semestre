@@ -1,5 +1,21 @@
 import pandas as pd
 
+MOIS_FR = {"janv": 1, "févr": 2, "mars": 3, "avr": 4, "mai": 5, "juin": 6,
+           "juil": 7, "août": 8, "sept": 9, "oct": 10, "nov": 11, "déc": 12}
+
+
+def to_dates(serie: pd.Series) -> pd.Series:
+    """Convertit DATEPRD en vraies dates, y compris le format français « 07-avr-14 »."""
+    if pd.api.types.is_datetime64_any_dtype(serie):
+        return serie
+    texte = serie.astype(str).str.strip()
+    parts = texte.str.extract(r"^(\d{1,2})-([^-\d]+?)\.?-(\d{2})$")
+    francaises = pd.to_datetime(
+        dict(year=2000 + pd.to_numeric(parts[2]), month=parts[1].str.lower().map(MOIS_FR), day=pd.to_numeric(parts[0])),
+        errors="coerce")
+    return francaises.fillna(pd.to_datetime(texte.where(parts[0].isna()), errors="coerce"))
+
+
 def clean_and_process_telemetry(df: pd.DataFrame) -> pd.DataFrame:
     """
     Applique les filtres de nettoyage industriels et calcule le Water Cut.
@@ -18,4 +34,9 @@ def clean_and_process_telemetry(df: pd.DataFrame) -> pd.DataFrame:
     total_volume = df_cleaned['BORE_OIL_VOL'] + df_cleaned['BORE_WAT_VOL']
     df_cleaned['WATER_CUT'] = (df_cleaned['BORE_WAT_VOL'] / (total_volume + 1e-5)) * 100
     
+    # 3. Dates réelles, en ordre chronologique par puits
+    if 'DATEPRD' in df_cleaned.columns:
+        df_cleaned['DATEPRD'] = to_dates(df_cleaned['DATEPRD'])
+        df_cleaned = df_cleaned.sort_values(['WELL_BORE_CODE', 'DATEPRD']) if 'WELL_BORE_CODE' in df_cleaned.columns else df_cleaned.sort_values('DATEPRD')
+
     return df_cleaned
