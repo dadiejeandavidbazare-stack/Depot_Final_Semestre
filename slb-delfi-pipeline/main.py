@@ -15,7 +15,7 @@ def initialize_s3_client():
     )
 
 def main():
-    print("🚀 [SLB PIPELINE] Initializing OSDU/DELFI Compliant data lifecycle processing...")
+    print("🚀 [PIPELINE] Processing Volve well data...")
     
     input_file = os.path.join(DATA_DIR, "raw_well_data.csv")
     if not os.path.exists(input_file):
@@ -57,7 +57,7 @@ def main():
     parquet_buffer.seek(0)
     
     # Distributed Data Lake Integration Layer (Local MinIO Instance)
-    print("☁️ Establishing secure gateway protocol link to local S3 Data Lake node...")
+    print("☁️ Uploading to the local MinIO (S3) store...")
     s3_client = initialize_s3_client()
     
     # Automated remote cloud storage bucket initialization layer

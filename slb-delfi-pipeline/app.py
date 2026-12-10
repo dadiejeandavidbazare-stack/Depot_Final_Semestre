@@ -162,7 +162,7 @@ except Exception:
 
 # --- MODE INTERACTIF SI S3 INDISPONIBLE (SUR LE CLOUD) ---
 if df is None:
-    st.markdown("<p style='color:#64748B; font-size:14px; margin-bottom:25px;'>SECURE HYBRID DATA LAYER PIPELINE ACTIVATED</p>", unsafe_allow_html=True)
+    st.markdown("<p style='color:#64748B; font-size:14px; margin-bottom:25px;'>FILE IMPORT MODE</p>", unsafe_allow_html=True)
     st.info("💡 Passerelle Data Lake locale hors ligne (mode Cloud). Veuillez alimenter le terminal de contrôle en y déposant vos données de puits.")
     
     uploaded_file = st.file_uploader(
@@ -183,11 +183,10 @@ if df is None:
     else:
         st.markdown("""
         <div style="background-color:#0b1121; padding:25px; border-radius:12px; border:1px solid #16223f; margin-top:20px;">
-            <h4 style="color:#38BDF8; margin-top:0;">Configuration de Sécurité Gouvernance & Conformité</h4>
+            <h4 style="color:#38BDF8; margin-top:0;">Données non incluses dans le dépôt</h4>
             <p style="color:#94A3B8; font-size:13px; line-height:1.6;">
-                Afin de respecter la confidentialité des données de production de puits réels, le fichier <code>raw_well_data.csv</code> 
-                est automatiquement intercepté et protégé par les règles du fichier <code>.gitignore</code>. <br>
-                <b>Pour évaluer la console :</b> Importez n'importe quel échantillon de télémétrie structuré pour instancier les modèles graphiques en temps réel.
+                Le fichier <code>raw_well_data.csv</code> (export Volve) n'est pas versionné : <code>.gitignore</code> l'exclut. <br>
+                <b>Pour évaluer la console :</b> Importez un fichier CSV ou Parquet de mesures de puits pour afficher les graphiques.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -199,7 +198,7 @@ if df is not None:
     st.sidebar.markdown('<p style="color:#FFFFFF; font-size:20px; font-weight:800; line-height:1.3; margin:0;">Well Telemetry Dashboard — données Volve</p>', unsafe_allow_html=True)
     st.sidebar.markdown("<br>", unsafe_allow_html=True)
 
-    st.sidebar.markdown('<p class="sidebar-section-title">🖥️ CORE COGNITIVE NODE</p>', unsafe_allow_html=True)
+    st.sidebar.markdown('<p class="sidebar-section-title">🖥️ WELL SELECTION</p>', unsafe_allow_html=True)
     
     well_col = 'WELL_BORE_CODE' if 'WELL_BORE_CODE' in df.columns else df.select_dtypes(include=['object', 'category']).columns[0]
     well_list = df[well_col].unique()
@@ -211,8 +210,8 @@ if df is not None:
     <div style="background-color:#0b1121; padding:15px; border-radius:8px; border:1px solid #16223f; font-size:12px; line-height: 1.6;">
         <span style="color:#94A3B8;">GATEWAY STATUS:</span> {s3_status_html}<br>
         <span style="color:#94A3B8;">PIPELINE ENGINE:</span> <code style="color:#38BDF8;">src/transformer.py</code><br>
-        <span style="color:#94A3B8;">METADATA LAYER:</span> <code style="color:#38BDF8;">OSDU Core Schema</code><br>
-        <span style="color:#94A3B8;">DATA ENGINE:</span> <code style="color:#A855F7;">Pandas High-Perf</code>
+        <span style="color:#94A3B8;">STORAGE:</span> <code style="color:#38BDF8;">Parquet · MinIO (S3)</code><br>
+        <span style="color:#94A3B8;">DATA ENGINE:</span> <code style="color:#A855F7;">Pandas</code>
     </div>
     """, unsafe_allow_html=True)
     
@@ -222,7 +221,7 @@ if df is not None:
     if 'DATEPRD' in df_filtered.columns:
         df_filtered = df_filtered.sort_values('DATEPRD')
     
-    st.markdown(f"<p style='color:#64748B; font-size:14px; margin-bottom:25px;'>CONNECTED FIELD: <span style='color:#38BDF8; font-weight:700;'>VOLVE SUBSURFACE DATASET</span> | STREAM ACTIVE: <span style='color:#38BDF8; font-weight:700;'>{selected_well}</span></p>", unsafe_allow_html=True)
+    st.markdown(f"<p style='color:#64748B; font-size:14px; margin-bottom:25px;'>CONNECTED FIELD: <span style='color:#38BDF8; font-weight:700;'>VOLVE SUBSURFACE DATASET</span> | WELL: <span style='color:#38BDF8; font-weight:700;'>{selected_well}</span></p>", unsafe_allow_html=True)
 
     # Extraction résiliente des indicateurs
     p_col = 'AVG_DOWNHOLE_PRESSURE' if 'AVG_DOWNHOLE_PRESSURE' in df_filtered.columns else (df_filtered.select_dtypes(include=['float64', 'int64']).columns[0] if len(df_filtered.select_dtypes(include=['float64', 'int64']).columns) > 0 else None)
@@ -243,7 +242,7 @@ if df is not None:
             <div class="cyber-card">
                 <div class="cyber-title">Downhole Pressure Matrix</div>
                 <div class="cyber-value">{avg_pressure:.1f} <span style="font-size:14px; color:#94A3B8; font-weight:normal;">bar</span></div>
-                <div class="cyber-status" style="color:#10B981;">● TELEMETRY LINK STABLE</div>
+                <div class="cyber-status" style="color:#10B981;">● Mean over the period</div>
             </div>
         """, unsafe_allow_html=True)
     with kpi2:
@@ -251,7 +250,7 @@ if df is not None:
             <div class="cyber-card">
                 <div class="cyber-title">Thermal Core Reservoir</div>
                 <div class="cyber-value">{avg_temp:.1f} <span style="font-size:14px; color:#94A3B8; font-weight:normal;">°C</span></div>
-                <div class="cyber-status" style="color:#10B981;">● NOMINAL OPERATIONS</div>
+                <div class="cyber-status" style="color:#10B981;">● Mean over the period</div>
             </div>
         """, unsafe_allow_html=True)
     with kpi3:
@@ -260,7 +259,7 @@ if df is not None:
             <div class="cyber-card {alert_class}">
                 <div class="cyber-title">Calculated Water Cut</div>
                 <div class="cyber-value">{avg_water_cut:.2f} <span style="font-size:14px; color:#94A3B8; font-weight:normal;">%</span></div>
-                <div class="cyber-status" style="color:#EF4444;">⚠️ CONTROL BOUND COMPLIANCE</div>
+                <div class="cyber-status" style="color:#EF4444;">{'⚠️ Above 25 %' if avg_water_cut > 25 else '● 25 % or below'}</div>
             </div>
         """, unsafe_allow_html=True)
     with kpi4:
@@ -268,7 +267,7 @@ if df is not None:
             <div class="cyber-card">
                 <div class="cyber-title">Export Aggregation Output</div>
                 <div class="cyber-value">{total_oil:,.0f} <span style="font-size:14px; color:#94A3B8; font-weight:normal;">Sm³</span></div>
-                <div class="cyber-status" style="color:#38BDF8;">📈 NET PRODUCTION VALIDATED</div>
+                <div class="cyber-status" style="color:#38BDF8;">📈 Total over the period</div>
             </div>
         """, unsafe_allow_html=True)
 
@@ -276,7 +275,7 @@ if df is not None:
     tab_analytics, tab_gauges, tab_data_lake = st.tabs([
         "📊 ADVANCED CROSS-GRAPHICS", 
         "⭕ ADVANCED GAUGES", 
-        "💾 OSDU METADATA RECORD LAYER"
+        "💾 PARQUET STORAGE"
     ])
 
     date_col = 'DATEPRD' if 'DATEPRD' in df_filtered.columns else df_filtered.index
@@ -351,7 +350,7 @@ if df is not None:
     with tab_data_lake:
         col_dl_left, col_dl_right = st.columns([1, 1])
         with col_dl_left:
-            st.markdown('<h3 class="section-header">💾 STORAGE INFRASTRUCTURE MATRIX</h3>', unsafe_allow_html=True)
+            st.markdown('<h3 class="section-header">💾 STORAGE</h3>', unsafe_allow_html=True)
             # gain mesuré sur les données chargées : mêmes lignes en CSV puis en Parquet (Snappy)
             taille_csv = len(df.to_csv(index=False, sep=';').encode('utf-8'))
             tampon = BytesIO()
@@ -359,10 +358,10 @@ if df is not None:
             gain = 100 * (1 - len(tampon.getvalue()) / taille_csv)
             st.markdown(f"""
             <div class="storage-box">
-                <div class="storage-item"><span class="storage-bullet">▪</span> <b>OSDU R3 Data Standardization:</b> Fully Validated Map Entities.</div>
-                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Data Architecture Paradigm:</b> Time-series partitioned structural lake layer.</div>
-                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Downstream Analytical Readiness:</b> High-throughput pipeline optimized for DELFI AI, Petrel, and Spotfire Ingestion.</div>
-                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Cloud Footprint Optimization:</b> <span style="color:#10B981; font-weight:700;">{gain:.1f}% Storage Space Preserved</span> vs CSV, same data (Parquet).</div>
+                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Data cleaning:</b> rows with negative or missing pressure or volumes removed.</div>
+                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Computed indicator:</b> water cut = water / (oil + water).</div>
+                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Pipeline storage:</b> Parquet file (Snappy) on MinIO, S3-compatible.</div>
+                <div class="storage-item"><span class="storage-bullet">▪</span> <b>Size gain:</b> <span style="color:#10B981; font-weight:700;">{gain:.1f}% Storage Space Preserved</span> vs CSV, same data (Parquet).</div>
             </div>
             """, unsafe_allow_html=True)
         with col_dl_right:
@@ -370,6 +369,6 @@ if df is not None:
             map_data = pd.DataFrame({'lat': [58.44], 'lon': [1.90]})
             st.map(map_data, zoom=5)
             
-        st.markdown("<br><h3 class='section-header'>🔍 OPTIMIZED STORAGE HEAD RECORDS (TOP 5 ROW EXTRACT)</h3>", unsafe_allow_html=True)
+        st.markdown("<br><h3 class='section-header'>🔍 FIRST 5 CLEANED RECORDS</h3>", unsafe_allow_html=True)
         display_cols = [c for c in [date_col, p_col, o_col, w_col] if c is not None]
         st.dataframe(df_filtered[display_cols].head(5), use_container_width=True)
