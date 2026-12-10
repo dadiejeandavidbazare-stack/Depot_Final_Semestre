@@ -19,7 +19,7 @@ The **Well Telemetry Dashboard** is a production-grade monitoring console design
   * **Downhole Pressure Matrix:** Displays mean reservoir pressure conditions (in `bar`) with integrated link stability status checks.
   * **Thermal Core Reservoir:** Continuous extraction of subsurface temperatures (in `°C`).
   * **Calculated Water Cut:** Algorithmic water breakthrough ratio tracking with visual warning triggers (`⚠️ CONTROL BOUND COMPLIANCE`) if threshold limits are breached.
-  * **Export Aggregation Output:** Aggregated net hydrocarbon volume metrics formatted in barrels (`bbl`).
+  * **Export Aggregation Output:** Aggregated net hydrocarbon volume metrics in standard cubic metres (`Sm³`, the unit of the Volve dataset).
 * **Analytical Workspace Layout:** Built with a tabbed viewport architecture supporting rich data analysis layers:
   * **Advanced Cross-Graphics:** Interactive dual-axis Plotly charts tracking hydrocarbon discharge rates against water breakthrough curves.
   * **Advanced Gauges:** Visual sensor integrity indicators.
@@ -88,6 +88,12 @@ Now that the S3 Data Lake node gateway is active and listening for telemetry dat
   [PIPELINE SUCCESS] Data lake node processing completed successfully!
 
 
+
+### Tests
+```bash
+pip install -r requirements-dev.txt
+pytest tests
+```
 
 ### Phase 3: Launch the Well Telemetry Dashboard (app.py)
 With the processed asset data safely stored inside the MinIO S3 cluster, fire up the interactive decision-making console.

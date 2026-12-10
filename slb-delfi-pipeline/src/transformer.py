@@ -1,3 +1,5 @@
+from io import BytesIO
+
 import pandas as pd
 
 MOIS_FR = {"janv": 1, "févr": 2, "mars": 3, "avr": 4, "mai": 5, "juin": 6,
@@ -14,6 +16,26 @@ def to_dates(serie: pd.Series) -> pd.Series:
         dict(year=2000 + pd.to_numeric(parts[2]), month=parts[1].str.lower().map(MOIS_FR), day=pd.to_numeric(parts[0])),
         errors="coerce")
     return francaises.fillna(pd.to_datetime(texte.where(parts[0].isna()), errors="coerce"))
+
+
+COLONNES = ['WELL_BORE_CODE', 'AVG_DOWNHOLE_PRESSURE', 'BORE_OIL_VOL', 'BORE_WAT_VOL']
+
+
+def read_telemetry(source, nom: str) -> pd.DataFrame:
+    """Lit un fichier importé : CSV (export Volve « ; » ou CSV « , ») ou Parquet."""
+    if nom.lower().endswith('.parquet'):
+        df = pd.read_parquet(source)
+    else:
+        brut = source.read()
+        if b';' in brut.split(b'\n', 1)[0]:
+            df = pd.read_csv(BytesIO(brut), sep=';', decimal=',', thousands=' ', encoding='ISO-8859-1')
+        else:
+            df = pd.read_csv(BytesIO(brut))
+    df.columns = df.columns.str.upper()
+    manquantes = [c for c in COLONNES if c not in df.columns]
+    if manquantes:
+        raise ValueError("Colonnes manquantes : " + ", ".join(manquantes))
+    return df
 
 
 def clean_and_process_telemetry(df: pd.DataFrame) -> pd.DataFrame:

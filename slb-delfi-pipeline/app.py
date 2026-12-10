@@ -7,12 +7,7 @@ import time
 
 # Importation de tes configurations et de ton moteur de traitement
 from config.settings import S3_ENDPOINT, AWS_ACCESS_KEY, AWS_SECRET_KEY, BUCKET_NAME
-from src.transformer import to_dates
-try:
-    from src.transformer import DataTransformer
-except ImportError:
-    DataTransformer = None
-
+from src.transformer import clean_and_process_telemetry, read_telemetry, to_dates
 # 1. Production-Grade Telemetry Cyber-Console Configuration
 st.set_page_config(
     page_title="Well Telemetry Dashboard",
@@ -176,23 +171,15 @@ if df is None:
     )
     
     if uploaded_file is not None:
-        if uploaded_file.name.endswith('.csv'):
-            df_raw = pd.read_csv(uploaded_file)
-        else:
-            df_raw = pd.read_parquet(uploaded_file)
-            
-        df_raw.columns = df_raw.columns.str.upper()
-        
-        if DataTransformer is not None:
-            with st.spinner("Exécution du pipeline de transformation algorithmique (`src/transformer.py`)..."):
-                try:
-                    transformer = DataTransformer()
-                    df = transformer.clean_and_aggregate(df_raw)
-                    df.columns = df.columns.str.upper()
-                except Exception:
-                    df = df_raw
-        else:
-            df = df_raw
+        # même nettoyage que le pipeline (src/transformer.py)
+        try:
+            with st.spinner("Nettoyage du fichier importé (`src/transformer.py`)..."):
+                df = clean_and_process_telemetry(read_telemetry(uploaded_file, uploaded_file.name))
+            if df.empty:
+                raise ValueError("aucune ligne exploitable après nettoyage")
+        except Exception as erreur:
+            st.error(f"Fichier non importé : {erreur}")
+            st.stop()
     else:
         st.markdown("""
         <div style="background-color:#0b1121; padding:25px; border-radius:12px; border:1px solid #16223f; margin-top:20px;">
@@ -280,7 +267,7 @@ if df is not None:
         st.markdown(f"""
             <div class="cyber-card">
                 <div class="cyber-title">Export Aggregation Output</div>
-                <div class="cyber-value">{total_oil:,.0f} <span style="font-size:14px; color:#94A3B8; font-weight:normal;">bbl</span></div>
+                <div class="cyber-value">{total_oil:,.0f} <span style="font-size:14px; color:#94A3B8; font-weight:normal;">Sm³</span></div>
                 <div class="cyber-status" style="color:#38BDF8;">📈 NET PRODUCTION VALIDATED</div>
             </div>
         """, unsafe_allow_html=True)
@@ -299,7 +286,7 @@ if df is not None:
         if o_col:
             fig.add_trace(go.Scatter(
                 x=df_filtered[date_col], y=df_filtered[o_col],
-                name="Hydrocarbon Output (bbl/day)",
+                name="Hydrocarbon Output (Sm³/day)",
                 line=dict(color='#00C6FF', width=3.5), mode='lines',
                 fill='tozeroy', fillcolor='rgba(0, 198, 255, 0.02)'
             ))
@@ -314,7 +301,7 @@ if df is not None:
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             legend=dict(orientation="h", yanchor="bottom", y=1.06, xanchor="right", x=1, font=dict(size=11)),
             xaxis=dict(title="Continuous Production Chronology", showgrid=True, gridcolor="#131c31"),
-            yaxis=dict(title="Oil Discharge Rate (bbl/day)", titlefont=dict(color="#00C6FF"), tickfont=dict(color="#00C6FF"), showgrid=True, gridcolor="#131c31"),
+            yaxis=dict(title="Oil Discharge Rate (Sm³/day)", titlefont=dict(color="#00C6FF"), tickfont=dict(color="#00C6FF"), showgrid=True, gridcolor="#131c31"),
             yaxis2=dict(title="Water Cut Scale (%)", titlefont=dict(color='#EA00D9'), tickfont=dict(color='#EA00D9'), anchor="x", overlaying="y", side="right", showgrid=False),
             height=480, margin=dict(l=10, r=10, t=10, b=10)
         )
@@ -325,7 +312,7 @@ if df is not None:
         
         with col_g1:
             fig_g1 = go.Figure(go.Indicator(
-                mode = "gauge+number", value = avg_pressure,
+                mode = "gauge+number", value = avg_pressure, number = {"valueformat": ".1f"},
                 domain = {'x': [0, 1], 'y': [0, 1]},
                 title = {'text': "Downhole Sensor Pressure Integrity (bar)", 'font': {'size': 14, 'color': '#94A3B8'}},
                 gauge = {
@@ -339,12 +326,12 @@ if df is not None:
                         {'range': [300, 400], 'color': '#4a0010'}],
                 }
             ))
-            fig_g1.update_layout(paper_bgcolor="rgba(0,0,0,0)", height=320, margin=dict(t=40, b=10))
+            fig_g1.update_layout(paper_bgcolor="rgba(0,0,0,0)", height=320, margin=dict(t=40, b=10, l=35, r=35))
             st.plotly_chart(fig_g1, use_container_width=True)
             
         with col_g2:
             fig_g2 = go.Figure(go.Indicator(
-                mode = "gauge+number", value = avg_temp,
+                mode = "gauge+number", value = avg_temp, number = {"valueformat": ".1f"},
                 domain = {'x': [0, 1], 'y': [0, 1]},
                 title = {'text': "Subsurface Thermal Core State (°C)", 'font': {'size': 14, 'color': '#94A3B8'}},
                 gauge = {
@@ -358,7 +345,7 @@ if df is not None:
                         {'range': [120, 150], 'color': '#4a0010'}],
                 }
             ))
-            fig_g2.update_layout(paper_bgcolor="rgba(0,0,0,0)", height=320, margin=dict(t=40, b=10))
+            fig_g2.update_layout(paper_bgcolor="rgba(0,0,0,0)", height=320, margin=dict(t=40, b=10, l=35, r=35))
             st.plotly_chart(fig_g2, use_container_width=True)
 
     with tab_data_lake:
