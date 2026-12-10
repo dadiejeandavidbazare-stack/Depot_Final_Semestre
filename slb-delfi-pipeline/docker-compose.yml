@@ -1,8 +1,8 @@
-version: '3.8'
 
 services:
   minio:
-    image: minio/minio:latest
+    # l'image officielle minio/minio n'est plus téléchargeable : build maintenu par Chainguard
+    image: cgr.dev/chainguard/minio:latest
     container_name: slb_local_datalake
     ports:
       - "9000:9000"
@@ -11,3 +11,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?copiez .env.example en .env}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?copiez .env.example en .env}
     command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+volumes:
+  minio_data:
