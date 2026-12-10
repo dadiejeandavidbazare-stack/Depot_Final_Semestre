@@ -8,8 +8,19 @@ and local project filesystem routing paths.
 
 # Simulated Cloud Infrastructure Gateway Node (MinIO/S3)
 S3_ENDPOINT = "http://localhost:9000"
-AWS_ACCESS_KEY = "slb_admin"
-AWS_SECRET_KEY = "delfi_secret_2026"
+_ENV_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+if os.path.exists(_ENV_FILE):
+    with open(_ENV_FILE, encoding="utf-8") as _f:
+        for _line in _f:
+            if "=" in _line and not _line.lstrip().startswith("#"):
+                _key, _value = _line.split("=", 1)
+                os.environ.setdefault(_key.strip(), _value.strip())
+
+# Identifiants MinIO : variables d'environnement ou fichier .env (voir .env.example)
+AWS_ACCESS_KEY = os.environ.get("MINIO_ROOT_USER", "")
+AWS_SECRET_KEY = os.environ.get("MINIO_ROOT_PASSWORD", "")
+if not AWS_ACCESS_KEY or not AWS_SECRET_KEY:
+    raise SystemExit("Définissez MINIO_ROOT_USER et MINIO_ROOT_PASSWORD (copiez .env.example en .env).")
 BUCKET_NAME = "telemetry-data-lake"
 
 # Local Filesystem Asset Path Routing Management

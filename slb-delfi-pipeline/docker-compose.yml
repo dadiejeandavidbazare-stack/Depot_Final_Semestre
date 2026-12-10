@@ -8,6 +8,6 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: slb_admin
-      MINIO_ROOT_PASSWORD: delfi_secret_2026
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?copiez .env.example en .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?copiez .env.example en .env}
     command: server /data --console-address ":9001"

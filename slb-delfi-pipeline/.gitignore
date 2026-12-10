@@ -12,3 +12,6 @@ venv/
 # IDE files
 .vscode/
 .idea/
+
+# Secrets locaux
+.env
